@@ -1207,7 +1207,12 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #pane-hot .hs-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 2px}
 #pane-hot .hs-toprow .hs-h1{margin:0;white-space:nowrap}
 #pane-hot .hs-toprow .hs-finder{flex:1 1 360px;min-width:0;margin:0 !important}
+#pane-hot .hs-toprow .hs-scope{margin:0;flex:0 0 auto;padding:6px 12px;gap:10px}
+#pane-hot .hs-toprow .hs-scn{display:none}
+#pane-hot .hs-toprow .hs-scope select{max-width:240px}
+#pane-hot .hs-toprow .hs-finder{flex:1 1 200px}
 @media (max-width:640px){#pane-hot .hs-toprow .hs-h1{white-space:normal}}
+@media (max-width:700px){#pane-hot .hs-toprow .hs-scope{width:100%;flex-wrap:wrap;box-sizing:border-box}#pane-hot .hs-toprow .hs-scope select{max-width:100%;min-width:0}#pane-hot .hs-toprow .hs-finder{width:100%}}
 </style>
 <style id="phone-hotspot-menu">
 @media (max-width:700px){
@@ -2221,7 +2226,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
 
   // ---------- views ----------
   function viewHotspot(p, spots){
-    centre().innerHTML = '<h1 class="hs-h1">Hotspot map</h1>'+
+    centre().innerHTML = '<div class="hs-toprow"><h1 class="hs-h1">Hotspot map</h1></div>'+
       '<p class="hs-sub">Whole district. Choose one criterion to show, then click a pin for its detail. Years, severity and other filters are on the Map view tab.</p>'+
       districtCards(p, scopeAll())+
       '<div class="hs-mapbox"><div id="hs-map"></div></div>'+
@@ -3302,7 +3307,9 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
       else if (view.indexOf('ph:') === 0) viewPlaceholder(view.slice(3));
       if (['hotspot','search','rankings','risk','method'].indexOf(view) >= 0){
         var subEl = centre().querySelector('.hs-sub');
-        if (subEl) subEl.insertAdjacentHTML('afterend', scopeBarHTML(p)); else centre().insertAdjacentHTML('afterbegin', scopeBarHTML(p));
+        var rowEl = centre().querySelector('.hs-toprow');
+        if (rowEl) rowEl.insertAdjacentHTML('beforeend', scopeBarHTML(p));
+        else if (subEl) subEl.insertAdjacentHTML('afterend', scopeBarHTML(p)); else centre().insertAdjacentHTML('afterbegin', scopeBarHTML(p));
         bindScopeBar();
       }
       syncWinButtons(); bindSumCards();
