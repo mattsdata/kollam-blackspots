@@ -1203,6 +1203,12 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #pane-hot .hs-mapbox{margin-top:6px}
 #pane-hot .hs-subhead{margin:8px 2px 2px}
 </style>
+<style id="side-by-side-search">
+#pane-hot .hs-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 2px}
+#pane-hot .hs-toprow .hs-h1{margin:0;white-space:nowrap}
+#pane-hot .hs-toprow .hs-finder{flex:1 1 360px;min-width:0;margin:0 !important}
+@media (max-width:640px){#pane-hot .hs-toprow .hs-h1{white-space:normal}}
+</style>
 </head>
 <body>
 <div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" class="theme-btn" data-theme-set="light" aria-pressed="true">Day</button><button type="button" class="theme-btn" data-theme-set="dark" aria-pressed="false">Dark</button></div>
@@ -2267,10 +2273,10 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     var opts = [['spot', 'Black spot'], ['ps', 'Police station']].map(function(o){
       return '<option value="'+o[0]+'"'+(o[0] === searchBy ? ' selected' : '')+'>'+o[1]+'</option>';
     }).join('');
-    centre().innerHTML = '<h1 class="hs-h1">Search black spot</h1>'+
-      '<p class="hs-sub">Road is set above. Choose a black spot or police station, then type to filter, or open the list and pick one. The map zooms to that stretch, and its figures and crash list appear below.</p>'+
+    centre().innerHTML = '<div class="hs-toprow"><h1 class="hs-h1">Search black spot</h1>'+
       '<div class="hs-finder"><select id="hs-by" aria-label="Search by">'+opts+'</select>'+
-      '<div class="hs-combo"><input id="hs-q" type="search" autocomplete="off" placeholder="Type to filter, or open the list" aria-label="Choose a stretch" value="'+esc(chosen ? chosen.place : query)+'"><div id="hs-res" class="hs-dd" hidden></div></div></div>'+
+      '<div class="hs-combo"><input id="hs-q" type="search" autocomplete="off" placeholder="Type to filter, or open the list" aria-label="Choose a stretch" value="'+esc(chosen ? chosen.place : query)+'"><div id="hs-res" class="hs-dd" hidden></div></div></div></div>'+
+      '<p class="hs-sub">Road is set above. Choose a black spot or police station, then type to filter, or open the list and pick one. The map zooms to that stretch, and its figures and crash list appear below.</p>'+
       top+
       '<div class="hs-mapcard"><div class="hs-mapbox hs-h420"><div id="hs-map"></div></div></div>'+
       (chosen
