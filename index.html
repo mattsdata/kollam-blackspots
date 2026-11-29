@@ -2301,7 +2301,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
       '<div class="hs-combo"><input id="hs-q" type="search" autocomplete="off" placeholder="Type to filter, or open the list" aria-label="Choose a stretch" value="'+esc(chosen ? chosen.place : query)+'"><div id="hs-res" class="hs-dd" hidden></div></div></div></div>'+
       '<p class="hs-sub">Road is set above. Choose a black spot or police station, then type to filter, or open the list and pick one. The map zooms to that stretch, and its figures and crash list appear below.</p>'+
       top+
-      '<div class="hs-mapcard"><div class="hs-mapbox hs-h420"><div id="hs-map"></div></div></div>'+
+      (chosen ? '' : '<div class="hs-mapcard"><div class="hs-mapbox hs-h420"><div id="hs-map"></div></div></div>')+
       (chosen
         ? '<div class="hs-card" style="margin-top:12px">'+spotBody(chosen, p)+'</div>'
         : '<div class="hs-note" style="margin-top:12px">Pick a stretch from the list to see its verdict, figures and crash list.</div>');
@@ -2313,11 +2313,8 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     inp.addEventListener('input', function(){ query = inp.value.trim(); openList(); });
     inp.addEventListener('blur', function(){ setTimeout(function(){ box.hidden = true; }, 200); });
     by.addEventListener('change', function(){ searchBy = by.value; query = ''; inp.value = ''; openList(); inp.focus(); });
-    makeMap();
-    if (chosen){
-      markers([chosen], chosen);
-      mapH.setView([chosen.lat, chosen.lon], 16, {animate:false});
-    } else { markers(spots, null); fitScope(spots); }
+    // A stretch is picked: its own map is the 'All crashes on this stretch' map in the details (Matts, 2026-11-29).
+    if (!chosen){ makeMap(); markers(spots, null); fitScope(spots); }
   }
   function bindResults(){
     document.querySelectorAll('#hs-res button[data-k]').forEach(function(b){
