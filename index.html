@@ -2310,7 +2310,9 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     var cs = $h('hs-clr-sel'); if (cs) cs.addEventListener('click', function(){ pickKey = null; query = ''; renderCurrent(); });
     inp.addEventListener('focus', openList);
     inp.addEventListener('click', openList);
-    inp.addEventListener('input', function(){ query = inp.value.trim(); openList(); });
+    inp.addEventListener('input', function(){ query = inp.value.trim(); openList();
+      // Clearing the search text zooms back out to the road (Matts, 2026-11-29).
+      if (!query && chosen && mapH) fitScope(spots); });
     inp.addEventListener('blur', function(){ setTimeout(function(){ box.hidden = true; }, 200); });
     by.addEventListener('change', function(){ searchBy = by.value; query = ''; inp.value = ''; openList(); inp.focus(); });
     makeMap();
