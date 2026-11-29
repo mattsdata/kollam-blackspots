@@ -1,0 +1,291 @@
+{
+ "rows": 40978,
+ "crashes": 18786,
+ "log": [
+  {
+   "step": "dedupe_person_to_crash",
+   "rows_affected": 22112,
+   "reason": "one row per person; kept first row per Crash ID"
+  },
+  {
+   "step": "gps_outside_kollam_or_zero",
+   "rows_affected": 80,
+   "reason": "lat/lon outside Kollam bbox or 0,0"
+  },
+  {
+   "step": "stacked_gps_flag",
+   "rows_affected": 732,
+   "reason": "flagged, kept in clean file, excluded by default in dashboard"
+  },
+  {
+   "step": "impossible_accident_date",
+   "rows_affected": 23,
+   "reason": "year outside 2020-2025; date blanked, row kept"
+  },
+  {
+   "step": "record_vs_accident_year_mismatch_flag",
+   "rows_affected": 1168,
+   "reason": "flag only, row kept"
+  },
+  {
+   "step": "features_built",
+   "rows_affected": 0,
+   "reason": "dark, over_speed, wrong_behav, two_wheeler, pedestrian, head_on, no_divider, single_lane, rural, weekend"
+  }
+ ],
+ "by_year_record": {
+  "2021": 2935,
+  "2022": 3862,
+  "2023": 4048,
+  "2024": 3906,
+  "2025": 4035
+ },
+ "severity": {
+  "Grevious Injury": 15149,
+  "Fatal": 1805,
+  "Minor Injury": 1428,
+  "Non Injury": 404
+ },
+ "killed_total": 1890,
+ "grievous_total": 16594,
+ "fg_share": 90.2,
+ "fatal_share": 9.6,
+ "fatal_share_by_year": {
+  "2021": 11.4,
+  "2022": 10.4,
+  "2023": 9.6,
+  "2024": 8.7,
+  "2025": 8.5
+ },
+ "viol": {
+  "Over Speeding": 11145,
+  "Unknown": 4265,
+  "No Violation": 3010,
+  "Driving on Wrong Side": 284,
+  "Drunken driving": 48,
+  "Jumping Red Light": 19,
+  "Use of mobile phone": 15
+ },
+ "collision_top": {
+  "Hit Pedestrian": 4089,
+  "Head on Collision": 3722,
+  "Hit from Side": 3167,
+  "Hit from Back": 2750,
+  "Other": 1904,
+  "Skidding": 1002,
+  "Hit and run": 502,
+  "Rear end collision": 449
+ },
+ "hour_counts": {
+  "0": 160,
+  "1": 124,
+  "2": 82,
+  "3": 83,
+  "4": 138,
+  "5": 273,
+  "6": 393,
+  "7": 643,
+  "8": 1035,
+  "9": 1211,
+  "10": 1140,
+  "11": 1032,
+  "12": 974,
+  "13": 982,
+  "14": 1063,
+  "15": 1084,
+  "16": 1222,
+  "17": 1183,
+  "18": 1302,
+  "19": 1644,
+  "20": 1207,
+  "21": 879,
+  "22": 589,
+  "23": 343
+ },
+ "dow": {
+  "Monday": 2862,
+  "Saturday": 2807,
+  "Thursday": 2667,
+  "Friday": 2639,
+  "Tuesday": 2619,
+  "Sunday": 2605,
+  "Wednesday": 2564
+ },
+ "road_type": {
+  "Other Road": 10349,
+  "National Highway": 5660,
+  "State Highway": 2370,
+  "Bypass": 339,
+  "ODR": 63,
+  "MDR": 5
+ },
+ "lanes": {
+  "Single": 11469,
+  "Double": 7056,
+  "Four lanes": 259,
+  "Six lanes": 2
+ },
+ "divider": {
+  "no": 17190,
+  "yes": 1596
+ },
+ "area": {
+  "Rural": 12576,
+  "Urban": 6210
+ },
+ "visibility": {
+  "Good": 16531,
+  "Poor": 1470,
+  "Not Known": 785
+ },
+ "weather": {
+  "Sunny/Clear": 15841,
+  "Cloudy": 1262,
+  "Mist/Fog": 1230,
+  "Very Hot": 197,
+  "Light rain": 175,
+  "Very Cold": 31
+ },
+ "traffic_control": {
+  "Uncontrolled": 15545,
+  "Police controlled": 2240,
+  "Traffic light signal": 486,
+  "Flashing signal/blinker": 287,
+  "Stop sign": 228
+ },
+ "missing_pct": {
+  "Insurance": 100.0,
+  "Pedest involved": 93.3,
+  "T_junction": 60.3,
+  "Road No": 57.0,
+  "Qualification": 26.5,
+  "Dvr Occupation": 17.3,
+  "Occupation": 17.1,
+  "Safety Device": 15.3,
+  "Road Chainage": 11.5,
+  "Veh type": 6.9,
+  "Dvr Licence No": 4.8,
+  "Licence": 4.6
+ },
+ "factor_vs_fg": [
+  {
+   "factor": "two_wheeler",
+   "n_with": 9711,
+   "fg_share_with": 93.1,
+   "fg_share_without": 87.2,
+   "odds_ratio": 2.0,
+   "p_value": 1.7e-43
+  },
+  {
+   "factor": "pedestrian",
+   "n_with": 4089,
+   "fg_share_with": 92.1,
+   "fg_share_without": 89.7,
+   "odds_ratio": 1.34,
+   "p_value": 3.3e-06
+  },
+  {
+   "factor": "dark",
+   "n_with": 5522,
+   "fg_share_with": 91.5,
+   "fg_share_without": 89.7,
+   "odds_ratio": 1.23,
+   "p_value": 0.00024
+  },
+  {
+   "factor": "rural",
+   "n_with": 12576,
+   "fg_share_with": 90.8,
+   "fg_share_without": 89.1,
+   "odds_ratio": 1.21,
+   "p_value": 0.00028
+  },
+  {
+   "factor": "single_lane",
+   "n_with": 11469,
+   "fg_share_with": 90.5,
+   "fg_share_without": 89.8,
+   "odds_ratio": 1.08,
+   "p_value": 0.13
+  },
+  {
+   "factor": "weekend",
+   "n_with": 5412,
+   "fg_share_with": 90.7,
+   "fg_share_without": 90.1,
+   "odds_ratio": 1.07,
+   "p_value": 0.25
+  },
+  {
+   "factor": "over_speed",
+   "n_with": 11145,
+   "fg_share_with": 90.4,
+   "fg_share_without": 90.1,
+   "odds_ratio": 1.03,
+   "p_value": 0.53
+  },
+  {
+   "factor": "no_divider",
+   "n_with": 17190,
+   "fg_share_with": 90.2,
+   "fg_share_without": 90.4,
+   "odds_ratio": 0.99,
+   "p_value": 0.93
+  },
+  {
+   "factor": "wrong_behav",
+   "n_with": 366,
+   "fg_share_with": 89.3,
+   "fg_share_without": 90.3,
+   "odds_ratio": 0.9,
+   "p_value": 0.53
+  },
+  {
+   "factor": "head_on",
+   "n_with": 3722,
+   "fg_share_with": 89.0,
+   "fg_share_without": 90.5,
+   "odds_ratio": 0.85,
+   "p_value": 0.006
+  }
+ ],
+ "chi2_time_band_vs_fg": {
+  "chi2": 32.6,
+  "p": 4e-07
+ },
+ "chi2_violation_vs_fg": {
+  "chi2": 16.9,
+  "p": 0.0098
+ },
+ "trend_count_tau": {
+  "tau": 0.6,
+  "p": 0.23
+ },
+ "trend_fg_share_tau": {
+  "tau": -1.0,
+  "p": 0.02
+ },
+ "factor_or_by_year_ratio": {
+  "over_speed": {
+   "2021": 1.0,
+   "2022": 1.01,
+   "2023": 1.0,
+   "2024": 1.0,
+   "2025": 1.0
+  },
+  "dark": {
+   "2021": 1.02,
+   "2022": 1.02,
+   "2023": 1.02,
+   "2024": 1.02,
+   "2025": 1.02
+  },
+  "two_wheeler": {
+   "2021": 1.06,
+   "2022": 1.07,
+   "2023": 1.07,
+   "2024": 1.07,
+   "2025": 1.07
+  }
+ }
+}
