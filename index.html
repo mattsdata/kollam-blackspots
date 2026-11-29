@@ -2329,7 +2329,9 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     // A picked stretch: the map shows only that stretch and its crash points (Matts, 2026-11-29).
     HS_STRETCH_ONLY = chosen || null;
     makeMap();
-    if (!chosen){ markers(spots, null); fitRoadLevel(spots); }
+    // Pins stay clickable while a stretch is picked, so another stretch can be chosen from the map (Matts, 2026-11-29).
+    markers(spots, chosen || null);
+    if (!chosen) fitRoadLevel(spots);
   }
   function bindResults(){
     document.querySelectorAll('#hs-res button[data-k]').forEach(function(b){
