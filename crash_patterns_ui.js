@@ -434,14 +434,19 @@
 
   // ---------------------------------------------------------------- map
   function mapCard(){
-    return '<div class="cp-card cp-mapcard"><div class="cp-maphead"><b id="cp-maptitle"></b><span id="cp-maplegend"></span></div><div class="cp-mapbox"><div id="cp-map"></div></div></div>';
+    return '<div class="cp-card cp-mapcard"><div class="cp-maphead"><b id="cp-maptitle"></b><span id="cp-maplegend"></span><label class="cp-sat"><input type="checkbox" id="cp-sat"> Satellite (free, Esri)</label></div><div class="cp-mapbox"><div id="cp-map"></div></div></div>';
   }
-  function destroyMap(){ if (MAP){ MAP.remove(); MAP = null; LAYER = null; SPOTLAYER = null; } }
+  var SAT = false, SATL = null;
+  function destroyMap(){ if (MAP){ MAP.remove(); MAP = null; LAYER = null; SPOTLAYER = null; SATL = null; } }
   function drawMap(){
     var el = document.getElementById('cp-map'); if (!el || !window.L || !K() || !K().C) return;
     destroyMap();
     var C = K().C, idx = winIdx();
     MAP = L.map(el, {preferCanvas: true, zoomControl: true, attributionControl: false});
+    SATL = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Tiles © Esri, Maxar, Earthstar Geographics'});
+    if (SAT) SATL.addTo(MAP);
+    var satCb = document.getElementById('cp-sat');
+    if (satCb){ satCb.checked = SAT; satCb.onchange = function(){ SAT = satCb.checked; if (!MAP || !SATL) return; if (SAT) SATL.addTo(MAP).bringToBack(); else MAP.removeLayer(SATL); }; }
     var ren = L.canvas({padding: 0.3});
     try {
       if (window.ROADS && window.ROADS.boundary) L.polyline(window.ROADS.boundary, {renderer: ren, color: '#6b7280', weight: 1, dashArray: '4 4', opacity: 0.7, interactive: false}).addTo(MAP);
