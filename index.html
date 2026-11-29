@@ -2000,6 +2000,15 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     scopeCrashes().forEach(function(i){ if (C.sev[i] === f) n++; killed += C.k[i]; });
     return {n:n, killed:killed};
   }
+  // Road level for the Search page: with one road picked, fit that road; with all roads, fit the whole district's roads and its black spots (Matts, 2026-11-29).
+  function fitRoadLevel(list){
+    if (!mapH) return;
+    if (hsRoad){ fitScope(list); return; }
+    var pts = [];
+    (window.KPWD_ROADS || []).forEach(function(r){ r.lines.forEach(function(l){ l.forEach(function(q){ pts.push(q); }); }); });
+    (list || []).forEach(function(s){ pts.push([s.lat, s.lon]); });
+    if (pts.length) mapH.fitBounds(L.latLngBounds(pts), {padding:[24,24], maxZoom:13, animate:false});
+  }
   function fitScope(list){
     if (!mapH) return;
     if (hsRoad){
@@ -2312,14 +2321,14 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     inp.addEventListener('click', openList);
     inp.addEventListener('input', function(){ query = inp.value.trim(); openList();
       // Clearing the search text zooms back out to the road (Matts, 2026-11-29).
-      if (!query && chosen && mapH) fitScope(spots); });
+      if (!query && chosen && mapH) fitRoadLevel(spots); });
     inp.addEventListener('blur', function(){ setTimeout(function(){ box.hidden = true; }, 200); });
     by.addEventListener('change', function(){ searchBy = by.value; query = ''; inp.value = ''; openList(); inp.focus(); });
     makeMap();
     if (chosen){
       markers([chosen], chosen);
       mapH.setView([chosen.lat, chosen.lon], 16, {animate:false});
-    } else { markers(spots, null); fitScope(spots); }
+    } else { markers(spots, null); fitRoadLevel(spots); }
   }
   function bindResults(){
     document.querySelectorAll('#hs-res button[data-k]').forEach(function(b){
