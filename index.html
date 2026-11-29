@@ -1228,6 +1228,7 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #pane-hot .hs-cdot.hs-fatal,.hs-smap .hs-cdot.hs-fatal{transform-box:fill-box;transform-origin:center;animation:hsPulse 1.6s ease-out infinite}
 @keyframes hsPulse{0%{transform:scale(1);opacity:1}70%{transform:scale(2.8);opacity:0}100%{transform:scale(2.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){#pane-hot .hs-cdot.hs-fatal,.hs-smap .hs-cdot.hs-fatal{animation:none}}
+#pane-hot .hs-stick{position:sticky;top:0;z-index:1000;background:var(--bg,#f6f5f1);padding:6px 0 4px;box-shadow:0 8px 10px -10px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -2305,11 +2306,12 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     var opts = [['spot', 'Black spot'], ['ps', 'Police station']].map(function(o){
       return '<option value="'+o[0]+'"'+(o[0] === searchBy ? ' selected' : '')+'>'+o[1]+'</option>';
     }).join('');
-    centre().innerHTML = '<div class="hs-toprow"><h1 class="hs-h1">Search black spot</h1>'+
+    centre().innerHTML = '<div class="hs-stick"><div class="hs-toprow"><h1 class="hs-h1">Search black spot</h1>'+
       '<div class="hs-finder"><select id="hs-by" aria-label="Search by">'+opts+'</select>'+
       '<div class="hs-combo"><input id="hs-q" type="search" autocomplete="off" placeholder="Type to filter, or open the list" aria-label="Choose a stretch" value="'+esc(chosen ? chosen.place : query)+'"><div id="hs-res" class="hs-dd" hidden></div></div></div></div>'+
       '<p class="hs-sub">Road is set above. Choose a black spot or police station, then type to filter, or open the list and pick one. The map zooms to that stretch, and its figures and crash list appear below.</p>'+
-      top+
+      selBar+'</div>'+
+      roadCards+stretchCards+
       '<div class="hs-mapcard"><div class="hs-mapbox hs-h420"><div id="hs-map"></div></div></div>'+
       (chosen
         ? '<div class="hs-card" style="margin-top:12px">'+spotBody(chosen, p)+'</div>'
