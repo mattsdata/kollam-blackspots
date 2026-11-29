@@ -1436,6 +1436,7 @@ header .note{color:var(--muted);font-size:12px}
   &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;ly-roads&quot; checked&gt; Road network&lt;/label&gt;
   &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;ly-stretch&quot; checked&gt; 500 m stretch lines&lt;/label&gt;
   &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;ly-tiles&quot;&gt; Street map (needs internet)&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;ly-sat&quot;&gt; Satellite (free, Esri)&lt;/label&gt;
   &lt;div class=&quot;legend&quot;&gt;
     &lt;div&gt;&lt;i style=&quot;background:#2b6cb0&quot;&gt;&lt;/i&gt;National highway (NH)&lt;/div&gt;
     &lt;div&gt;&lt;i style=&quot;background:#6b46c1&quot;&gt;&lt;/i&gt;State highway (SH)&lt;/div&gt;
@@ -1470,6 +1471,8 @@ header .note{color:var(--muted);font-size:12px}
   const toggle=(id,layer)=&gt;document.getElementById(id).addEventListener(&#x27;change&#x27;,e=&gt;{ e.target.checked?layer.addTo(map):map.removeLayer(layer); });
   toggle(&#x27;ly-roads&#x27;,roads); toggle(&#x27;ly-stretch&#x27;,stretch);
   document.getElementById(&#x27;ly-tiles&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;{ e.target.checked?tiles.addTo(map).bringToBack():map.removeLayer(tiles); });
+  const sat=L.tileLayer(&#x27;https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}&#x27;,{maxZoom:19,attribution:&#x27;Tiles © Esri, Maxar, Earthstar Geographics&#x27;});
+  document.getElementById(&#x27;ly-sat&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;{ e.target.checked?sat.addTo(map).bringToBack():map.removeLayer(sat); });
   document.getElementById(&#x27;count&#x27;).textContent=new Set(R.map(r=&gt;r.road)).size+&#x27; roads, &#x27;+R.length+&#x27; sections, &#x27;+nStretch+&#x27; stretches of 500 m&#x27;;
   const q=document.getElementById(&#x27;q&#x27;), hits=document.getElementById(&#x27;hits&#x27;);
   q.addEventListener(&#x27;input&#x27;,()=&gt;{ const t=q.value.trim().toLowerCase(); hits.innerHTML=&#x27;&#x27;;
@@ -2955,7 +2958,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
   }
 
   // ---------- map layers (Hotspot view) ----------
-  var hsLayers = {tiles:false, roads:true, stretch:false, bnd:true, crash:false, fatal:false, spots:true, risk:false};
+  var hsLayers = {tiles:false, sat:false, roads:true, stretch:false, bnd:true, crash:false, fatal:false, spots:true, risk:false};
   // Roadar is our own rule. Set this to false to switch it off everywhere in the Hotspot view (MoRTH, CSI and IRC stay).
   var HS_ROADAR_ON = true;
   var hsIRC = false;   // true while the IRC chip is picked on the map
@@ -2964,6 +2967,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
   var hsGroups = {}, lastMarkerList = [];
   var HS_LAYER_DEFS = [
     ['tiles', 'Street map tiles (needs internet)'],
+    ['sat', 'Satellite view (free, Esri World Imagery)'],
     ['roads', 'Roads (26 named roads)'],
     ['stretch', 'Stretches (500 m pieces)'],
     ['bnd', 'District boundary'],
@@ -3199,6 +3203,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     hsGroups = {};
     var RD = window.ROADS, canvasR = L.canvas({padding:0.5, tolerance:4});
     if (hsLayers.tiles) hsGroups.tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(mapH);
+    if (hsLayers.sat) hsGroups.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(mapH).bringToBack();
     if (hsLayers.roads && window.KPWD_ROADS){
       var gr = L.layerGroup();
       var rstyle = {NH:['--road-trunk',3.2], SH:['--road-primary',2.6], MDR:['--road-secondary',2]};
