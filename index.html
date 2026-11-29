@@ -2326,11 +2326,10 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
       if (!query && chosen && mapH) fitRoadLevel(spots); });
     inp.addEventListener('blur', function(){ setTimeout(function(){ box.hidden = true; }, 200); });
     by.addEventListener('change', function(){ searchBy = by.value; query = ''; inp.value = ''; openList(); inp.focus(); });
+    // A picked stretch: the map shows only that stretch and its crash points (Matts, 2026-11-29).
+    HS_STRETCH_ONLY = chosen || null;
     makeMap();
-    if (chosen){
-      markers([chosen], chosen);
-      mapH.setView([chosen.lat, chosen.lon], 16, {animate:false});
-    } else { markers(spots, null); fitRoadLevel(spots); }
+    if (!chosen){ markers(spots, null); fitRoadLevel(spots); }
   }
   function bindResults(){
     document.querySelectorAll('#hs-res button[data-k]').forEach(function(b){
@@ -3143,9 +3142,9 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
   function openCrashCard(i, withBack){
     if (!mapH || !K.C) return;
     var back = withBack && HS_REOPEN, reopen = HS_REOPEN;
-    L.popup({maxWidth:460, className:'hs-pop', autoPan:true}).setLatLng([K.C.lat[i], K.C.lon[i]])
-      .setContent(crashCardHTML(i, !!back)).openOn(mapH);
-    var a = document.querySelector('.hs-cc .hs-back');
+    // Full-screen pop-up over the page, not inside the map (Matts, 2026-11-29). Closes only with its X.
+    showSpotModal(crashCardHTML(i, !!back));
+    var a = document.querySelector('#hs-modal .hs-cc .hs-back');
     if (a && reopen) a.addEventListener('click', function(e){ e.preventDefault(); reopen(); });
   }
   document.addEventListener('click', function(e){
@@ -3213,8 +3212,27 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     HS_HI = L.polyline(pc.pts, {color:'#111111', weight:7, opacity:.9, interactive:false}).addTo(mapH);
   }
 
+  var HS_STRETCH_ONLY = null;   // set on Search black spot while a stretch is picked
+  var STRETCH_R = {f:7, g:5.5, m:4.5, o:4};
+  function drawStretchOnly(){
+    var s = HS_STRETCH_ONLY, C = K.C, g = L.layerGroup(), pts = [];
+    if (s.pts && s.pts.length){
+      L.polyline(s.pts, {color:'#a3e635', weight:8, opacity:.9, interactive:false}).addTo(g);
+      L.polyline(s.pts, {color:'#1d2126', weight:2, interactive:false}).addTo(g);
+      s.pts.forEach(function(q){ pts.push(q); });
+    }
+    (s.members || []).forEach(function(i){
+      var sk = sevKey(i), f = sk === 'f';
+      var mk = L.circleMarker([C.lat[i], C.lon[i]], {radius: STRETCH_R[sk], color:'#fff', weight:1.2, fillColor:SEV_COL[sk], fillOpacity:1, className: f ? 'hs-cdot hs-fatal' : 'hs-cdot'});
+      mk.on('click', function(){ openCrashCard(i, true); });
+      mk.addTo(g); pts.push([C.lat[i], C.lon[i]]);
+    });
+    hsGroups.stretchOnly = g.addTo(mapH);
+    if (pts.length) mapH.fitBounds(L.latLngBounds(pts), {padding:[40,40], maxZoom:17, animate:false});
+  }
   function drawLayers(){
     if (!mapH) return;
+    if (HS_STRETCH_ONLY){ hsGroups = {}; drawStretchOnly(); return; }
     Object.keys(hsGroups).forEach(function(k){ if (hsGroups[k]) hsGroups[k].remove(); });
     hsGroups = {};
     var RD = window.ROADS, canvasR = L.canvas({padding:0.5, tolerance:4});
@@ -3308,6 +3326,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
   // ---------- routing ----------
   function renderCurrent(){
     if (!$h('pane-hot')) return;
+    HS_STRETCH_ONLY = null;
     try {
       var p = K.P(); if (hsIRC) p.show = 'irc';
       EXPM = expModel(p);
