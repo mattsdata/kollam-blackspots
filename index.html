@@ -2206,8 +2206,8 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
   }
   function pinIcon(s, on){
     var size = on ? 34 : 26, ring = ringStyle(s);
-    if (!on && s.rank > 40) return L.divIcon({className:'', iconSize:[12,12], iconAnchor:[6,6], html:'<div style="width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:'+ring+'"></div>'});
-    return L.divIcon({className:'', iconSize:[size,size], iconAnchor:[size/2,size/2], html:'<div class="hs-pin'+(on?' hs-on':'')+'" style="background:#fff;color:#1d2126;border:'+ring+'">'+s.rank+'</div>'});
+    if (!on && scopeRank(s) > 40) return L.divIcon({className:'', iconSize:[12,12], iconAnchor:[6,6], html:'<div style="width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#fff;border:'+ring+'"></div>'});
+    return L.divIcon({className:'', iconSize:[size,size], iconAnchor:[size/2,size/2], html:'<div class="hs-pin'+(on?' hs-on':'')+'" style="background:#fff;color:#1d2126;border:'+ring+'">'+scopeRank(s)+'</div>'});
   }
   function openDetail(s){
     if (!mapH) return;
@@ -2239,7 +2239,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     if (!hsLayers.spots) return;
     var layer = pinLayer = L.layerGroup().addTo(mapH);
     list.forEach(function(s){
-      L.marker([s.lat, s.lon], {icon: pinIcon(s, s === sel), title: '#'+s.rank+' '+s.place, keyboard: true})
+      L.marker([s.lat, s.lon], {icon: pinIcon(s, s === sel), title: '#'+scopeRank(s)+' '+s.place, keyboard: true})
         .on('click', function(){ pick(s); }).addTo(layer);
     });
   }
@@ -3234,14 +3234,17 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     hsGroups.stretchOnly = g.addTo(mapH);
     if (pts.length) mapH.fitBounds(L.latLngBounds(pts), {padding:[40,40], maxZoom:17, animate:false});
   }
+  function addTileLayers(){
+  if (hsLayers.tiles) hsGroups.tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(mapH);
+  if (hsLayers.sat) hsGroups.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(mapH).bringToBack();
+  }
   function drawLayers(){
     if (!mapH) return;
-    if (HS_STRETCH_ONLY){ hsGroups = {}; drawStretchOnly(); return; }
+    if (HS_STRETCH_ONLY){ hsGroups = {}; addTileLayers(); drawStretchOnly(); return; }
     Object.keys(hsGroups).forEach(function(k){ if (hsGroups[k]) hsGroups[k].remove(); });
     hsGroups = {};
+    addTileLayers();
     var RD = window.ROADS, canvasR = L.canvas({padding:0.5, tolerance:4});
-    if (hsLayers.tiles) hsGroups.tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}).addTo(mapH);
-    if (hsLayers.sat) hsGroups.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(mapH).bringToBack();
     if (hsLayers.roads && window.KPWD_ROADS){
       var gr = L.layerGroup();
       var rstyle = {NH:['--road-trunk',3.2], SH:['--road-primary',2.6], MDR:['--road-secondary',2]};
