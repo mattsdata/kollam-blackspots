@@ -1905,8 +1905,9 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     curAll.forEach(function(s){ by[s.kroad] = (by[s.kroad] || 0) + 1; });
     var rk = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; });
     var r1 = rk[0], r2 = rk[1];
-    // 2. black spot stretch with the most crashes (on the picked road, if any)
-    var top = all.slice().sort(function(a, b){ return b.n - a.n || b.killed - a.killed; })[0];
+    // 2. black spot stretch ranked first by the crash index, CSI (on the picked road, if any).
+    //    Same order as the Rankings list: CSI, then crash count.
+    var top = all.slice().sort(function(a, b){ return b.csi - a.csi || b.n - a.n; })[0];
     HS_TOPSTRETCH = top || null;
     var now = crashesIn(p.from, p.to), yrs = allYearsIn();
     var oth = HS_OTHER && ow ? HS_OTHER : null;
@@ -1918,8 +1919,8 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
             line: '<b>'+fmtN(by[hsRoad] || 0)+'</b> black spots', extra: (rk.indexOf(hsRoad) >= 0 ? 'Rank '+(rk.indexOf(hsRoad)+1)+' of '+fmtN(rk.length)+' roads by black spots' : 'No black spots in this period')+(r1 && r1 !== hsRoad ? ' · most: '+esc(r1)+' ('+fmtN(by[r1])+')' : ''), link: '', act: ''})
         : sumCard({lvl:'Road', lvlc:'road', title:'Road with most black spots', value: r1 || '–',
             line: r1 ? '<b>'+fmtN(by[r1])+'</b> black spots' : 'No black spots', extra: r2 ? 'Next: '+esc(r2)+' ('+fmtN(by[r2])+')' : '', link: r1 ? 'Open this road' : '', act: r1 ? 'road' : ''})),
-      sumCard({lvl:hsRoad ? 'Stretch · '+hsRoad : 'Stretch', lvlc:'str', title: hsRoad ? 'Stretch with most crashes on this road' : 'Stretch with most crashes', value: top ? top.label : '–',
-        line: top ? '<b>'+fmtN(top.n)+'</b> crashes, <b>'+fmtN(top.killed)+'</b> killed' : 'No black spots', extra: top ? esc([top.cplace, top.ps].filter(Boolean).join(' · ')) : '', link: top ? 'Open stretch' : '', act: top ? 'stretch' : ''}),
+      sumCard({lvl:hsRoad ? 'Stretch · '+hsRoad : 'Stretch', lvlc:'str', title: hsRoad ? 'Top stretch by CSI on this road' : 'Top stretch by CSI', value: top ? top.label : '–',
+        line: top ? 'CSI <b>'+fmtN(top.csi)+'</b> · <b>'+fmtN(top.n)+'</b> crashes, <b>'+fmtN(top.killed)+'</b> killed' : 'No black spots', extra: top ? esc([top.cplace, top.ps].filter(Boolean).join(' · ')) : '', link: top ? 'Open stretch' : '', act: top ? 'stretch' : ''}),
       sumCard({lvl:lvl, lvlc:lvlc, title:'Total black spots', value: fmtN(all.length),
         line: deltaHTML(all.length, oth && oth.bs, owl), extra: hsRoad ? 'meet at least one rule' : 'on '+fmtN(roadsWith)+' of '+fmtN(roadNames().length)+' roads, at least one rule'}),
       sumCard({lvl:lvl, lvlc:lvlc, title:'Total crashes', value: fmtN(now.n),
