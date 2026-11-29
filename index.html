@@ -2159,8 +2159,8 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     var sub = [s.cplace ? 'Police place name: '+s.cplace : '', s.ps].filter(Boolean).join(' · ');
     var isSpot = s.morth || s.csiOK || s.ircOK || s.roadarOK;
     var y = yoy(s);
-    return '<div class="hs-head"><span class="hs-num">'+(s.roadRank && isSpot ? s.roadRank : 'S')+'</span><div><h2>'+esc(s.place)+'</h2><small style="color:var(--muted);font-size:12px">'+esc(sub)+'</small></div></div>'+
-      '<div class="hs-tags">'+(isSpot ? '<span class="hs-tag on">Black spot'+(s.roadRank ? ' #'+s.roadRank : '')+'</span>' : '<span class="hs-tag">Stretch, not a black spot</span>')+'<span class="hs-tag">'+esc(s.ps)+'</span></div>'+
+    return '<div class="hs-head"><span class="hs-num">'+(isSpot ? scopeRank(s) : 'S')+'</span><div><h2>'+esc(s.place)+'</h2><small style="color:var(--muted);font-size:12px">'+esc(sub)+'</small></div></div>'+
+      '<div class="hs-tags">'+(isSpot ? '<span class="hs-tag on">Black spot #'+scopeRank(s)+'</span>' : '<span class="hs-tag">Stretch, not a black spot</span>')+'<span class="hs-tag">'+esc(s.ps)+'</span></div>'+
       '<div class="hs-tags" style="margin-top:0"><span class="hs-tag'+(s.morth?' on':'')+'">MoRTH</span><span class="hs-tag'+(s.csiOK?' csi':'')+'">CSI</span><span class="hs-tag'+(s.ircOK?' irc':'')+'">IRC'+(s.ircOK ? ' '+ORD[s.ircOrder] : '')+'</span>'+(HS_ROADAR_ON ? '<span class="hs-tag'+(s.roadarOK?' rd':'')+'">Roadar</span>' : '')+'</div>'+
       '<div class="hs-summary">'+fmtN(s.fg)+' fatal + grievous crashes in '+p.from+'–'+p.to+', '+fmtN(s.killed)+' killed across '+fmtN(s.n)+' crashes ('+fgShare+'% fatal or grievous). '+
         (met.length ? 'Flagged by '+met.join(', ')+'.' : 'Meets none of the criteria at the current thresholds.')+
@@ -2230,6 +2230,8 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   function pick(s){ pickKey = s.key; openDetail(s); }
+  // The rank shown matches the level being searched: road rank for one road, district rank for All roads.
+  function scopeRank(s){ return hsRoad ? (s.roadRank || s.rank) : s.rank; }
   function markers(list, sel){
     if (!mapH) return;
     if (pinLayer) pinLayer.remove();
@@ -2266,7 +2268,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     if (!hits.length) return '<p class="hs-note">No match for “'+esc(q)+'”.</p>';
     return '<div class="hs-results">'+hits.slice(0, 200).map(function(s){
       var k = s.key;
-      return '<button type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===pickKey)+'">#'+(s.roadRank || s.rank)+' '+esc(s.place)+'<small>'+esc(s.ps)+(s.cplace ? ' · '+esc(s.cplace) : '')+'</small></button>';
+      return '<button type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===pickKey)+'">#'+scopeRank(s)+' '+esc(s.place)+'<small>'+esc(s.ps)+(s.cplace ? ' · '+esc(s.cplace) : '')+'</small></button>';
     }).join('')+'</div>'+
     (hits.length > 200 ? '<p class="hs-note">Showing 200 of '+hits.length+'. Type more letters to narrow the list.</p>' : '');
   }
@@ -2298,7 +2300,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     var selBar = chosen
       ? '<div class="hs-selbar"><span class="hs-sl1">Selected stretch</span><span class="hs-chipm">'+esc(chosen.place)+'</span><span class="hs-dotsep">•</span>'+
         '<span class="hs-crumb">Kollam district • '+esc(chosen.ps || '')+(chosen.cplace ? ' • '+esc(chosen.cplace) : '')+'</span>'+
-        (isSpotS(chosen) ? '<span class="hs-rankb">Black spot #'+(chosen.roadRank || chosen.rank)+' on '+esc(chosen.kroad)+'</span>' : '<span class="hs-rankb ok">Not a black spot</span>')+
+        (isSpotS(chosen) ? '<span class="hs-rankb">Black spot #'+scopeRank(chosen)+' on '+(hsRoad ? esc(chosen.kroad) : 'Kollam district')+'</span>' : '<span class="hs-rankb ok">Not a black spot</span>')+
         '<button type="button" id="hs-clr-sel">Clear</button></div>'
       : '';
     var stretchCards = chosen ? verdictHTML(chosen, p, y) : '';
