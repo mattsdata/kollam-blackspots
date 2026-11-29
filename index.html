@@ -1209,6 +1209,14 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #pane-hot .hs-toprow .hs-finder{flex:1 1 360px;min-width:0;margin:0 !important}
 @media (max-width:640px){#pane-hot .hs-toprow .hs-h1{white-space:normal}}
 </style>
+<style id="phone-hotspot-menu">
+@media (max-width:700px){
+  #pane-hot .hs-shell,#pane-hot .hs-shell.hs-info-closed,#pane-hot .hs-shell.hs-info-closed.hs-collapsed{grid-template-columns:minmax(0,1fr)}
+  #pane-hot .hs-shell:not(.hs-menu-open) .hs-nav > :not(.hs-navtop){display:none}
+  #pane-hot .hs-nav{padding:8px 12px}
+  #pane-hot .hs-centre{padding:12px 12px 20px}
+}
+</style>
 </head>
 <body>
 <div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" class="theme-btn" data-theme-set="light" aria-pressed="true">Day</button><button type="button" class="theme-btn" data-theme-set="dark" aria-pressed="false">Dark</button></div>
@@ -2320,7 +2328,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
   function viewClusters(){
     if (!window.CrashPatterns){ centre().innerHTML = '<h1 class="hs-h1">Clusters</h1><p class="hs-sub">crash_patterns_ui.js did not load.</p>'; return; }
     window.CrashPatterns.render(centre(), {cards: cards, scroller: function(){ return centre(); },
-      info: function(h){ var el = $h('hs-info'); if (el){ el.innerHTML = h; cardifyInfo(el); } }});
+      info: function(h){ var el = $h('hs-info'); if (el){ el.innerHTML = h + '<p class="hs-src" style="font-size:12px;color:var(--muted);margin-top:12px">* Source: Clusters tab (not the Hotspot calculation)</p>'; cardifyInfo(el); } }});
   }
   function viewEDA(){
     centre().innerHTML = '<h1 class="hs-h1">EDA</h1><p class="hs-sub">Crash sheet patterns and logistic regression. Shown as a static view here. Use the EDA tab for the interactive controls.</p><div class="hs-embed">'+embedHTML('pane-eda')+'</div>';
@@ -3336,9 +3344,11 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     document.querySelectorAll('#hs-nav .hs-item').forEach(function(b){ b.setAttribute('aria-current', String(b.dataset.v === v)); });
     renderCurrent();
   }
-  document.querySelectorAll('#hs-nav .hs-item').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.v); }); });
+  document.querySelectorAll('#hs-nav .hs-item').forEach(function(b){ b.addEventListener('click', function(){ $h('hs-shell').classList.remove('hs-menu-open'); setView(b.dataset.v); }); });
   $h('hs-burger').addEventListener('click', function(){
-    var sh = $h('hs-shell'), on = sh.classList.toggle('hs-collapsed');
+    var sh = $h('hs-shell');
+    if (window.matchMedia('(max-width:700px)').matches){ var open = sh.classList.toggle('hs-menu-open'); $h('hs-burger').setAttribute('aria-expanded', String(open)); return; }
+    var on = sh.classList.toggle('hs-collapsed');
     $h('hs-burger').setAttribute('aria-expanded', String(!on));
     setTimeout(function(){ if (mapH) mapH.invalidateSize(); if (window.CrashPatterns) window.CrashPatterns.resize(); }, 50);
   });
