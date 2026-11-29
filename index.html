@@ -1225,6 +1225,9 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
   #pane-hot .hs-nav{padding:8px 12px}
   #pane-hot .hs-centre{padding:12px 12px 20px}
 }
+#pane-hot .hs-cdot.hs-fatal,.hs-smap .hs-cdot.hs-fatal{transform-box:fill-box;transform-origin:center;animation:hsPulse 1.6s ease-out infinite}
+@keyframes hsPulse{0%{transform:scale(1);opacity:1}70%{transform:scale(2.8);opacity:0}100%{transform:scale(2.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){#pane-hot .hs-cdot.hs-fatal,.hs-smap .hs-cdot.hs-fatal{animation:none}}
 </style>
 </head>
 <body>
@@ -2108,7 +2111,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
       var x = X(C.lon[i]), y = Y(C.lat[i]), key = Math.round(x/3)+','+Math.round(y/3), k = seen[key] = (seen[key] || 0) + 1;
       if (k > 1){ var a = k*2.4, r = 3 + 1.6*Math.sqrt(k); x += r*Math.cos(a); y += r*Math.sin(a); }
       var sk = sevKey(i), lab = C.yr[i]+', '+(K.DICT.sev[C.sev[i]] || '')+(C.k[i] ? ', '+C.k[i]+' killed' : '')+(C.place[i] ? ', '+C.place[i] : '');
-      return '<circle class="hs-cdot" data-ci="'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+R[sk]+'" fill="'+SEV_COL[sk]+'" stroke="#fff" stroke-width="1.2"><title>'+esc(lab)+'. Click for details.</title></circle>';
+      return '<circle class="hs-cdot'+(sk === 'f' ? ' hs-fatal' : '')+'" data-ci="'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+R[sk]+'" fill="'+SEV_COL[sk]+'" stroke="#fff" stroke-width="1.2"><title>'+esc(lab)+'. Click for details.</title></circle>';
     }).join('');
     var bar = 100/span, bw = Math.min(bar, W/3), bl = Math.round(bw*span/10)*10;
     return '<div class="hs-smap"><h3>All crashes on this stretch, '+p.from+'–'+p.to+'</h3>'+sevLegend(s)+
