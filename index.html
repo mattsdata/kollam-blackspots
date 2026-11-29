@@ -1209,8 +1209,12 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #pane-hot .hs-toprow .hs-finder{flex:1 1 360px;min-width:0;margin:0 !important}
 #pane-hot .hs-toprow .hs-scope{margin:0;flex:0 0 auto;padding:6px 12px;gap:10px}
 #pane-hot .hs-toprow .hs-scn{display:none}
-#pane-hot .hs-toprow .hs-scope select{max-width:240px}
-#pane-hot .hs-toprow .hs-finder{flex:1 1 200px}
+#pane-hot .hs-toprow .hs-scope select{max-width:190px}
+#pane-hot .hs-toprow{padding-right:52px}
+#pane-hot .hs-toprow .hs-finder{flex:1 1 0;min-width:0;flex-wrap:nowrap}
+#pane-hot .hs-toprow .hs-finder select{flex:0 0 auto;max-width:150px}
+#pane-hot .hs-toprow .hs-combo{flex:1 1 0;min-width:0}
+#pane-hot .hs-toprow .hs-combo input{width:100%;min-width:0;box-sizing:border-box}
 @media (max-width:640px){#pane-hot .hs-toprow .hs-h1{white-space:normal}}
 @media (max-width:700px){#pane-hot .hs-toprow .hs-scope{width:100%;flex-wrap:wrap;box-sizing:border-box}#pane-hot .hs-toprow .hs-scope select{max-width:100%;min-width:0}#pane-hot .hs-toprow .hs-finder{width:100%}}
 </style>
@@ -3308,7 +3312,7 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
       if (['hotspot','search','rankings','risk','method'].indexOf(view) >= 0){
         var subEl = centre().querySelector('.hs-sub');
         var rowEl = centre().querySelector('.hs-toprow');
-        if (rowEl) rowEl.insertAdjacentHTML('beforeend', scopeBarHTML(p));
+        if (rowEl) rowEl.querySelector('.hs-h1').insertAdjacentHTML('afterend', scopeBarHTML(p));
         else if (subEl) subEl.insertAdjacentHTML('afterend', scopeBarHTML(p)); else centre().insertAdjacentHTML('afterbegin', scopeBarHTML(p));
         bindScopeBar();
       }
