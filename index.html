@@ -1190,6 +1190,19 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #hs-back[hidden]{display:none}
 #hs-back:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 </style>
+<style id="compact-hotspot">
+/* Compact Hotspot centre: less empty space, map and criteria closer together */
+#pane-hot .hs-centre{padding:12px 16px 24px}
+#pane-hot .hs-h1{font-size:19px !important;margin:0 0 0;line-height:1.2}
+#pane-hot .hs-sub{font-size:12.5px !important;margin:2px 0 6px !important;line-height:1.4}
+#pane-hot .hs-finder{margin:6px 0 6px;gap:6px}
+#pane-hot .hs-finder select{padding:7px 10px;min-width:140px}
+#pane-hot .hs-selbar{margin:4px 0 2px;padding:6px 10px;gap:6px 8px;font-size:13px}
+#pane-hot .hs-kpis{margin-bottom:8px;gap:8px}
+#pane-hot{--hs-map-h:clamp(340px,calc(100vh - 300px),720px)}
+#pane-hot .hs-mapbox{margin-top:6px}
+#pane-hot .hs-subhead{margin:8px 2px 2px}
+</style>
 </head>
 <body>
 <div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" class="theme-btn" data-theme-set="light" aria-pressed="true">Day</button><button type="button" class="theme-btn" data-theme-set="dark" aria-pressed="false">Dark</button></div>
