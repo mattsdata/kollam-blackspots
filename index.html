@@ -2763,10 +2763,10 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     makeMap(); markers(spots, selSpot(curSpots)); fitScope(spots);
   }
   function spotBody(s, p){
-    return stretchMap(s, p)+
+    return ''+
       '<h3 style="font-size:14px;margin:12px 0 6px">How risky is this stretch?</h3>'+riskGrid(s, p)+
       '<p class="hs-exp-note">Normal is the average number of crashes in a '+p.len+' m piece of road of the same type ('+esc(s.road || '')+'), over the same 3 years. Times normal and extra crashes include a small correction for chance, so very small counts are not over-read.</p>'+
-      yearChart(s, p)+ircBlock(s, p)+roadInfo(s.sec)+
+      ircBlock(s, p)+roadInfo(s.sec)+
       '<div style="margin-top:12px"><h3 style="font-size:14px;margin:0 0 6px">Crash list</h3>'+crashTable(s, p)+'</div>';
   }
 
