@@ -3652,6 +3652,10 @@ body{background:var(--cv-bg) !important;color:var(--cv-ink)}
 #pane-hot .hs-sum .hs-ks{font-size:11px !important;color:var(--cv-ink2) !important;margin-top:auto !important;padding-top:10px;border-top:1px solid var(--cv-line2);display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px}
 #pane-hot .hs-sum .hs-klink{font-size:12px !important;font-weight:800 !important;color:var(--cv-primary) !important;margin-top:8px}
 #pane-hot .hs-sum .hs-up,#pane-hot .hs-sum [class*="delta"]{font-weight:700}
+/* Search black spot header: search parameters on their own line below the heading; text aligned with the first card's text (card padding 16px) */
+#pane-hot .hs-stick .hs-toprow{padding-left:16px !important}
+#pane-hot .hs-stick .hs-toprow .hs-finder{flex:1 1 100% !important;width:100%;max-width:none}
+#pane-hot .hs-stick > .hs-sub,#pane-hot .hs-stick > .hs-selbar{margin-left:16px !important;margin-right:16px !important}
 /* verdict banner */
 #pane-hot .hs-verdict{position:relative;overflow:hidden;border-radius:16px;padding:20px;margin:4px 0 16px;color:#fff;background:linear-gradient(90deg,var(--cv-ban1),var(--cv-ban2));box-shadow:0 10px 15px -3px rgba(30,58,138,.25);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
 #pane-hot .hs-verdict::after{content:"";position:absolute;right:0;top:0;bottom:0;width:33%;background:rgba(255,255,255,.05);transform:skewX(-12deg);pointer-events:none}
