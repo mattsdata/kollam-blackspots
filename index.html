@@ -1178,7 +1178,13 @@ input,select,textarea,#pane-hot input,#pane-hot select{font-size:16px !important
 #pane-hot .hs-infotog:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .hs-modal{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:32px 16px}
 .hs-modal-card{position:relative;background:var(--surface,#fff);color:inherit;border-radius:16px;max-width:560px;width:100%;padding:20px 20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:auto;max-height:calc(100vh - 64px);box-sizing:border-box}
-.hs-modal-card .hs-popbody{min-width:0;max-width:100%}
+.hs-modal-card .hs-popbody{min-width:0;max-width:100%;text-align:left}
+/* Stretch pop-up: wide card; map and crash tables are side-by-side panels that scroll left and right */
+.hs-modal-card.hs-wide{max-width:min(1200px,96vw)}
+.hs-hscroll{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:6px 2px 14px;margin-top:10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.hs-hpanel{flex:0 0 min(520px,85vw);min-width:0;box-sizing:border-box;scroll-snap-align:start;text-align:left}
+.hs-hpanel .tablewrap{max-width:100%}
+@media (max-width:600px){.hs-modal-card.hs-wide{max-width:none}}
 .hs-modal-card table,.hs-modal-card svg{max-width:none}
 .hs-modal-x{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:10px;border:1px solid var(--line,#dcd8cf);background:var(--surface,#fff);color:inherit;font-size:22px;line-height:1;cursor:pointer;margin:-6px -6px 4px 8px}
 .hs-modal-x:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
@@ -2166,11 +2172,11 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
       '<div class="hs-summary">'+fmtN(s.fg)+' fatal + grievous crashes in '+p.from+'–'+p.to+', '+fmtN(s.killed)+' killed across '+fmtN(s.n)+' crashes ('+fgShare+'% fatal or grievous). '+
         (met.length ? 'Flagged by '+met.join(', ')+'.' : 'Meets none of the criteria at the current thresholds.')+
         (y ? ' Change '+y.y0+' to '+y.y1+': '+(y.pct>=0?'+':'')+y.pct.toFixed(0)+'%.' : '')+'</div>'+
-      stretchMap(s, p)+
+      // Map, fatal crashes and all crashes sit side by side in one row that scrolls left and right.
+      '<div class="hs-hscroll"><div class="hs-hpanel">'+stretchMap(s, p)+'</div>'+crashTable(s, p, true)+'</div>'+
       '<h3 style="font-size:14px;margin:12px 0 6px">How risky is this stretch?</h3>'+riskGrid(s, p)+
       '<p class="hs-exp-note">Normal is the average number of crashes in a '+p.len+' m piece of road of the same type ('+esc(s.road || '')+'), over the same 3 years. Times normal and extra crashes include a small correction for chance, so very small counts are not over-read.</p>'+
-      yearChart(s, p)+ircBlock(s, p)+roadInfo(s.sec)+
-      '<div style="margin-top:12px"><h3 style="font-size:14px;margin:0 0 6px">Crash list</h3>'+crashTable(s, p)+'</div>';
+      yearChart(s, p)+ircBlock(s, p)+roadInfo(s.sec);
   }
   function errorBox(err){
     var msg = (err && err.message) ? err.message : String(err);
@@ -2214,12 +2220,12 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     if (!mapH) return;
     HS_REOPEN = function(){ openDetail(s); };
     var p = K.P();
-    showSpotModal('<div class="hs-popbody">'+detailHTML(s, p)+'</div>');
+    showSpotModal('<div class="hs-popbody">'+detailHTML(s, p)+'</div>', true);
   }
-  function showSpotModal(html){
+  function showSpotModal(html, wide){
     var o = document.getElementById('hs-modal');
     if (!o){ o = document.createElement('div'); o.id = 'hs-modal'; o.className = 'hs-modal'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); document.body.appendChild(o); }
-    o.innerHTML = '<div class="hs-modal-card"><button type="button" class="hs-modal-x" aria-label="Close">&times;</button>'+html+'</div>';
+    o.innerHTML = '<div class="hs-modal-card'+(wide ? ' hs-wide' : '')+'"><button type="button" class="hs-modal-x" aria-label="Close">&times;</button>'+html+'</div>';
     o.style.display = 'flex';
     o.querySelector('.hs-modal-x').addEventListener('click', function(){ o.style.display = 'none'; });
   }
@@ -2965,16 +2971,19 @@ body:has(#pane-hot:not([hidden])) #sf{display:none !important}
     return {all: all, listed: listed};
   }
   // Crash list for one black spot, from the crashes inside its stretch in the window (newest first).
-  function crashTable(s, p){
+  // asPanels: the pop-up puts fatal and all-crash tables in their own side-by-side panels.
+  function crashTable(s, p, asPanels){
     var C = K.C, rows = s.members.slice().sort(function(a, b){ return C.yr[b] - C.yr[a] || C.sev[a] - C.sev[b]; });
     var fIdx = K.DICT.sev.indexOf('Fatal'), fat = rows.filter(function(i){ return C.sev[i] === fIdx; });
     var fatHTML = fat.length
       ? '<h4 class="hs-fh">Fatal crashes ('+fmtN(fat.length)+', '+fmtN(fat.reduce(function(t, i){ return t + C.k[i]; }, 0))+' killed)</h4><div class="tablewrap" style="max-height:220px"><table>'+CRASH_HEAD+'<tbody>'+crashRowsHTML(fat.slice(0, 200))+'</tbody></table></div>'
       : '<p class="hs-note">No fatal crashes in this stretch for '+p.from+'–'+p.to+'.</p>';
     var c = sevSplit(s);
-    return fatHTML+'<h4 class="hs-fh">All '+fmtN(rows.length)+' crashes: '+fmtN(c.f)+' fatal · '+fmtN(c.g)+' grievous · '+fmtN(c.m)+' minor · '+fmtN(c.o)+' no injury</h4><p class="hs-note">Every crash in '+p.from+'–'+p.to+' inside this stretch, newest first. This is the same total as the crash count above.</p>'+
+    var allHTML = '<h4 class="hs-fh">All '+fmtN(rows.length)+' crashes: '+fmtN(c.f)+' fatal · '+fmtN(c.g)+' grievous · '+fmtN(c.m)+' minor · '+fmtN(c.o)+' no injury</h4><p class="hs-note">Every crash in '+p.from+'–'+p.to+' inside this stretch, newest first. This is the same total as the crash count above.</p>'+
       '<div class="tablewrap" style="max-height:360px"><table>'+CRASH_HEAD+'<tbody>'+crashRowsHTML(rows.slice(0, 200))+'</tbody></table></div>'+
       (rows.length > 200 ? '<p class="hs-note">Showing 200 of '+fmtN(rows.length)+'.</p>' : '');
+    if (asPanels) return '<div class="hs-hpanel">'+fatHTML+'</div><div class="hs-hpanel">'+allHTML+'</div>';
+    return fatHTML+allHTML;
   }
 
   // ---------- map layers (Hotspot view) ----------
